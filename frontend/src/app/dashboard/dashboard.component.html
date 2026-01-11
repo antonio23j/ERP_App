@@ -1,0 +1,39 @@
+<div class="dashboard">
+  <h1>ERP Dashboard</h1>
+
+  <div class="nav-links">
+    <a routerLink="/products" class="nav-link">Products</a>
+    <a routerLink="/customers" class="nav-link">Customers</a>
+    <a routerLink="/sales" class="nav-link">Sales</a>
+    <a routerLink="/accounting" class="nav-link">Accounting</a>
+    <a routerLink="/reports" class="nav-link">Reports</a>
+  </div>
+
+  <div class="metrics">
+    <div class="metric-card">
+      <h3>Total Sales</h3>
+      <p>${{ totalSales }}</p>
+    </div>
+    <div class="metric-card">
+      <h3>Total Expenses</h3>
+      <p>${{ totalExpenses }}</p>
+    </div>
+    <div class="metric-card">
+      <h3>Net Profit</h3>
+      <p>${{ netProfit }}</p>
+    </div>
+    <div class="metric-card">
+      <h3>Low Stock Products</h3>
+      <p>{{ lowStockProducts.length }}</p>
+    </div>
+  </div>
+
+  <div class="low-stock-alert" *ngIf="lowStockProducts.length > 0">
+    <h3>Low Stock Alert</h3>
+    <ul>
+      <li *ngFor="let product of lowStockProducts">
+        {{ product.name }} - Only {{ product.stock_quantity }} left
+      </li>
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,58 @@
+<div class="container">
+  <h2>Reports</h2>
+
+  <div class="filters">
+    <h3>Filter by Date</h3>
+    <label>Start Date: <input type="date" [(ngModel)]="startDate"></label>
+    <label>End Date: <input type="date" [(ngModel)]="endDate"></label>
+    <button (click)="exportReport()">Export Report</button>
+  </div>
+
+  <div class="sales-report">
+    <h3>Sales Report</h3>
+    <p>Total Sales: ${{ getTotalSales() }}</p>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let sale of getFilteredSales()">
+          <td>{{ sale.id }}</td>
+          <td>{{ sale.customer?.name }}</td>
+          <td>{{ sale.date | date:'short' }}</td>
+          <td>${{ sale.total_amount }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="accounting-report">
+    <h3>Accounting Report</h3>
+    <p>Total Expenses: ${{ getTotalExpenses() }}</p>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Amount</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let expense of getFilteredExpenses()">
+          <td>{{ expense.id }}</td>
+          <td>{{ expense.category }}</td>
+          <td>{{ expense.description }}</td>
+          <td>${{ expense.amount }}</td>
+          <td>{{ expense.date | date:'short' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

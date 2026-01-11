@@ -1,0 +1,71 @@
+<div class="container">
+  <h2>Sales Management</h2>
+
+  <div class="create-sale">
+    <h3>Create New Sale</h3>
+
+     <form #customerForm="ngForm">
+       <div class="customer-select">
+         <label>Customer:</label>
+         <select [(ngModel)]="selectedCustomerId" name="customer" #customerSelect="ngModel" required>
+           <option value="">Select Customer</option>
+           <option *ngFor="let customer of customers" [value]="customer.id">
+             {{ customer.name }} ({{ customer.email }})
+           </option>
+         </select>
+       </div>
+     </form>
+
+     <div class="add-item">
+       <h4>Add Product to Cart</h4>
+       <form #productForm="ngForm">
+         <select [(ngModel)]="selectedProductId" name="product" #productSelect="ngModel" required>
+           <option value="">Select Product</option>
+           <option *ngFor="let product of products" [value]="product.id">
+             {{ product.name }} - ${{ product.price }} (Stock: {{ product.stock_quantity }})
+           </option>
+         </select>
+         <input type="number" [(ngModel)]="quantity" name="quantity" #quantityInput="ngModel" min="1" required>
+         <button (click)="addToCart()" [disabled]="!productForm.form.valid">Add to Cart</button>
+       </form>
+     </div>
+
+    <div class="cart" *ngIf="cartItems.length > 0">
+      <h4>Cart</h4>
+      <ul>
+        <li *ngFor="let item of cartItems; let i = index">
+          {{ item.product.name }} - {{ item.quantity }} x ${{ item.product.price }} = ${{ item.product.price * item.quantity }}
+          <button (click)="removeFromCart(i)">Remove</button>
+        </li>
+      </ul>
+      <p><strong>Total: ${{ getTotal() }}</strong></p>
+       <button (click)="createSale()" [disabled]="!selectedCustomerId || cartItems.length === 0">Create Sale</button>
+    </div>
+  </div>
+
+  <div class="sales-list">
+    <h3>Sales History</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Total</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let sale of sales">
+          <td>{{ sale.id }}</td>
+          <td>{{ sale.customer?.name }}</td>
+          <td>{{ sale.date | date:'short' }}</td>
+          <td>${{ sale.total_amount }}</td>
+          <td>
+            <button (click)="deleteSale(sale.id!)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,57 @@
+<div class="container">
+  <h2>Customer Management</h2>
+
+  <div class="add-customer">
+    <h3>Add New Customer</h3>
+    <form (ngSubmit)="addCustomer()" #customerForm="ngForm">
+      <input type="text" [(ngModel)]="newCustomer.name" name="name" placeholder="Name" required>
+      <input type="email" [(ngModel)]="newCustomer.email" name="email" placeholder="Email" required>
+      <input type="text" [(ngModel)]="newCustomer.phone" name="phone" placeholder="Phone">
+      <textarea [(ngModel)]="newCustomer.address" name="address" placeholder="Address"></textarea>
+      <button type="submit" [disabled]="!customerForm.form.valid">Add Customer</button>
+    </form>
+  </div>
+
+  <div class="customers-list">
+    <h3>Customers</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Address</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let customer of customers">
+          <td>{{ customer.id }}</td>
+          <td *ngIf="editingCustomer?.id !== customer.id">{{ customer.name }}</td>
+           <td *ngIf="editingCustomer?.id === customer.id">
+             <input [(ngModel)]="editingCustomer!.name" placeholder="Name">
+           </td>
+           <td *ngIf="editingCustomer?.id !== customer.id">{{ customer.email }}</td>
+           <td *ngIf="editingCustomer?.id === customer.id">
+             <input [(ngModel)]="editingCustomer!.email" placeholder="Email">
+           </td>
+           <td *ngIf="editingCustomer?.id !== customer.id">{{ customer.phone }}</td>
+           <td *ngIf="editingCustomer?.id === customer.id">
+             <input [(ngModel)]="editingCustomer!.phone" placeholder="Phone">
+           </td>
+           <td *ngIf="editingCustomer?.id !== customer.id">{{ customer.address }}</td>
+           <td *ngIf="editingCustomer?.id === customer.id">
+             <textarea [(ngModel)]="editingCustomer!.address" placeholder="Address"></textarea>
+           </td>
+          <td>
+            <button *ngIf="editingCustomer?.id !== customer.id" (click)="editCustomer(customer)">Edit</button>
+            <button *ngIf="editingCustomer?.id === customer.id" (click)="saveEdit()">Save</button>
+            <button *ngIf="editingCustomer?.id === customer.id" (click)="cancelEdit()">Cancel</button>
+            <button (click)="deleteCustomer(customer.id!)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

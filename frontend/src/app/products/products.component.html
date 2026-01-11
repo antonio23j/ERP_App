@@ -1,0 +1,63 @@
+<div class="container">
+  <h2>Product Management</h2>
+
+  <div class="add-product">
+    <h3>Add New Product</h3>
+    <form (ngSubmit)="addProduct()" #productForm="ngForm">
+      <input type="text" [(ngModel)]="newProduct.name" name="name" placeholder="Name" required>
+      <input type="text" [(ngModel)]="newProduct.description" name="description" placeholder="Description">
+      <input type="number" [(ngModel)]="newProduct.price" name="price" placeholder="Price" step="0.01" required>
+      <input type="number" [(ngModel)]="newProduct.stock_quantity" name="stock_quantity" placeholder="Stock Quantity" required>
+      <input type="text" [(ngModel)]="newProduct.category" name="category" placeholder="Category">
+      <button type="submit" [disabled]="!productForm.form.valid">Add Product</button>
+    </form>
+  </div>
+
+  <div class="products-list">
+    <h3>Products</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Category</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of products">
+          <td>{{ product.id }}</td>
+          <td *ngIf="editingProduct?.id !== product.id">{{ product.name }}</td>
+           <td *ngIf="editingProduct?.id === product.id">
+             <input [(ngModel)]="editingProduct!.name" placeholder="Name">
+           </td>
+           <td *ngIf="editingProduct?.id !== product.id">{{ product.description }}</td>
+           <td *ngIf="editingProduct?.id === product.id">
+             <input [(ngModel)]="editingProduct!.description" placeholder="Description">
+           </td>
+           <td *ngIf="editingProduct?.id !== product.id">{{ product.price }}</td>
+           <td *ngIf="editingProduct?.id === product.id">
+             <input type="number" [(ngModel)]="editingProduct!.price" step="0.01" placeholder="Price">
+           </td>
+           <td *ngIf="editingProduct?.id !== product.id">{{ product.stock_quantity }}</td>
+           <td *ngIf="editingProduct?.id === product.id">
+             <input type="number" [(ngModel)]="editingProduct!.stock_quantity" placeholder="Stock">
+           </td>
+           <td *ngIf="editingProduct?.id !== product.id">{{ product.category }}</td>
+           <td *ngIf="editingProduct?.id === product.id">
+             <input [(ngModel)]="editingProduct!.category" placeholder="Category">
+           </td>
+          <td>
+            <button *ngIf="editingProduct?.id !== product.id" (click)="editProduct(product)">Edit</button>
+            <button *ngIf="editingProduct?.id === product.id" (click)="saveEdit()">Save</button>
+            <button *ngIf="editingProduct?.id === product.id" (click)="cancelEdit()">Cancel</button>
+            <button (click)="deleteProduct(product.id!)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
