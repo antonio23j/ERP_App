@@ -1,71 +1,190 @@
-<div class="container">
-  <h2>Sales Management</h2>
+<div class="sales-container">
+  <mat-toolbar color="primary" class="page-header">
+    <mat-icon>shopping_cart</mat-icon>
+    <h1>Sales Management</h1>
+    <span class="spacer"></span>
+    <mat-icon routerLink="/dashboard" matTooltip="Back to Dashboard">home</mat-icon>
+  </mat-toolbar>
 
-  <div class="create-sale">
-    <h3>Create New Sale</h3>
+  <!-- Create New Sale Section -->
+  <div class="sales-grid">
+    <!-- Left Column: Customer & Products -->
+    <div class="left-column">
+      <!-- Customer Selection Card -->
+      <mat-card class="customer-card">
+        <mat-card-header>
+          <mat-icon color="primary">person</mat-icon>
+          <mat-card-title>Select Customer</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Customer</mat-label>
+            <mat-select [(ngModel)]="selectedCustomerId" required>
+              <mat-option value="">Choose a customer</mat-option>
+              <mat-option *ngFor="let customer of customers" [value]="customer.id">
+                <div class="customer-option">
+                  <span class="customer-name">{{ customer.name }}</span>
+                </div>
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>person</mat-icon>
+          </mat-form-field>
+        </mat-card-content>
+      </mat-card>
 
-     <form #customerForm="ngForm">
-       <div class="customer-select">
-         <label>Customer:</label>
-         <select [(ngModel)]="selectedCustomerId" name="customer" #customerSelect="ngModel" required>
-           <option value="">Select Customer</option>
-           <option *ngFor="let customer of customers" [value]="customer.id">
-             {{ customer.name }} ({{ customer.email }})
-           </option>
-         </select>
-       </div>
-     </form>
+      <!-- Add Products Card -->
+      <mat-card class="add-product-card">
+        <mat-card-header>
+          <mat-icon color="accent">add_shopping_cart</mat-icon>
+          <mat-card-title>Add Products</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="product-form">
+            <mat-form-field appearance="outline" class="product-select">
+              <mat-label>Product</mat-label>
+              <mat-select [(ngModel)]="selectedProductId" required>
+                <mat-option value="">Select a product</mat-option>
+                <mat-option *ngFor="let product of products" [value]="product.id">
+                  <div class="product-option">
+                    <span class="product-name">{{ product.name }}</span>
+                    <span class="product-details">
+                      ${{ product.price }} · Stock: {{ product.stock_quantity }}
+                    </span>
+                  </div>
+                </mat-option>
+              </mat-select>
+              <mat-icon matPrefix>inventory_2</mat-icon>
+            </mat-form-field>
 
-     <div class="add-item">
-       <h4>Add Product to Cart</h4>
-       <form #productForm="ngForm">
-         <select [(ngModel)]="selectedProductId" name="product" #productSelect="ngModel" required>
-           <option value="">Select Product</option>
-           <option *ngFor="let product of products" [value]="product.id">
-             {{ product.name }} - ${{ product.price }} (Stock: {{ product.stock_quantity }})
-           </option>
-         </select>
-         <input type="number" [(ngModel)]="quantity" name="quantity" #quantityInput="ngModel" min="1" required>
-         <button (click)="addToCart()" [disabled]="!productForm.form.valid">Add to Cart</button>
-       </form>
-     </div>
+            <mat-form-field appearance="outline" class="quantity-field">
+              <mat-label>Quantity</mat-label>
+              <input matInput type="number" [(ngModel)]="quantity" min="1" required>
+              <mat-icon matPrefix>format_list_numbered</mat-icon>
+            </mat-form-field>
 
-    <div class="cart" *ngIf="cartItems.length > 0">
-      <h4>Cart</h4>
-      <ul>
-        <li *ngFor="let item of cartItems; let i = index">
-          {{ item.product.name }} - {{ item.quantity }} x ${{ item.product.price }} = ${{ item.product.price * item.quantity }}
-          <button (click)="removeFromCart(i)">Remove</button>
-        </li>
-      </ul>
-      <p><strong>Total: ${{ getTotal() }}</strong></p>
-       <button (click)="createSale()" [disabled]="!selectedCustomerId || cartItems.length === 0">Create Sale</button>
+            <button mat-raised-button color="primary" (click)="addToCart()" [disabled]="!selectedProductId || quantity <= 0" class="add-btn">
+              <mat-icon>add</mat-icon>
+              Add to Cart
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
     </div>
+
+    <!-- Right Column: Shopping Cart -->
+    <mat-card class="cart-card">
+      <mat-card-header>
+        <mat-icon [matBadge]="getTotalItems()" matBadgeColor="warn" [matBadgeHidden]="cartItems.length === 0">shopping_cart</mat-icon>
+        <mat-card-title>Shopping Cart</mat-card-title>
+        <button mat-icon-button (click)="clearCart()" *ngIf="cartItems.length > 0" matTooltip="Clear Cart" class="clear-cart-btn">
+          <mat-icon>delete_sweep</mat-icon>
+        </button>
+      </mat-card-header>
+      <mat-card-content>
+        <!-- Empty Cart State -->
+        <div class="empty-cart" *ngIf="cartItems.length === 0">
+          <mat-icon>shopping_cart</mat-icon>
+          <p>Your cart is empty</p>
+          <span>Add products to create a sale</span>
+        </div>
+
+        <!-- Cart Items -->
+        <mat-list *ngIf="cartItems.length > 0" class="cart-items">
+          <mat-list-item *ngFor="let item of cartItems; let i = index" class="cart-item">
+            <div class="cart-item-content">
+              <div class="item-info">
+                <span class="item-name">{{ item.product.name }}</span>
+                <span class="item-details">{{ item.quantity }} × ${{ item.product.price }}</span>
+              </div>
+              <div class="item-actions">
+                <span class="item-total">${{ item.product.price * item.quantity }}</span>
+                <button mat-icon-button color="warn" (click)="removeFromCart(i)" matTooltip="Remove">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            </div>
+            <mat-divider></mat-divider>
+          </mat-list-item>
+        </mat-list>
+
+        <!-- Cart Total -->
+        <div class="cart-total" *ngIf="cartItems.length > 0">
+          <mat-divider></mat-divider>
+          <div class="total-row">
+            <span class="total-label">Total Amount:</span>
+            <span class="total-amount">${{ getTotal().toFixed(2) }}</span>
+          </div>
+          <button mat-raised-button color="accent" (click)="createSale()" [disabled]="!selectedCustomerId || cartItems.length === 0" class="checkout-btn">
+            <mat-icon>check_circle</mat-icon>
+            Complete Sale
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
   </div>
 
-  <div class="sales-list">
-    <h3>Sales History</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Customer</th>
-          <th>Date</th>
-          <th>Total</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let sale of sales">
-          <td>{{ sale.id }}</td>
-          <td>{{ sale.customer?.name }}</td>
-          <td>{{ sale.date | date:'short' }}</td>
-          <td>${{ sale.total_amount }}</td>
-          <td>
-            <button (click)="deleteSale(sale.id!)">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <!-- Sales History Card -->
+  <mat-card class="sales-history-card">
+    <mat-card-header>
+      <mat-icon color="primary">history</mat-icon>
+      <mat-card-title>Sales History</mat-card-title>
+      <mat-card-subtitle>{{ sales.length }} total sales</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="sales" class="sales-table">
+          <!-- ID Column -->
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef>ID</th>
+            <td mat-cell *matCellDef="let sale">
+              <mat-chip class="id-chip">{{ sale.id }}</mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Customer Column -->
+          <ng-container matColumnDef="customer">
+            <th mat-header-cell *matHeaderCellDef>Customer</th>
+            <td mat-cell *matCellDef="let sale">
+              <div class="customer-info">
+                <mat-icon class="customer-icon">person</mat-icon>
+                {{ sale.customer?.name || 'Unknown' }}
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Date Column -->
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef>Date</th>
+            <td mat-cell *matCellDef="let sale">
+              <div class="date-info">
+                <mat-icon class="date-icon">calendar_today</mat-icon>
+                {{ sale.date | date:'short' }}
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Total Column -->
+          <ng-container matColumnDef="total">
+            <th mat-header-cell *matHeaderCellDef>Total Amount</th>
+            <td mat-cell *matCellDef="let sale">
+              <span class="sale-total">${{ sale.total_amount }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let sale">
+              <button mat-icon-button color="warn" (click)="deleteSale(sale.id!)" matTooltip="Delete Sale">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
 </div>

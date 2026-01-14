@@ -1,62 +1,326 @@
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
+.customers-container {
   padding: 20px;
+  background-color: #f5f5f5;
+  min-height: 100vh;
 }
 
-.add-customer, .customers-list {
-  margin-bottom: 30px;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-}
-
-form {
+.page-header {
+  margin: -20px -20px 24px -20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.page-header h1 {
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.page-header mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+/* Add Customer Card */
+.add-customer-card {
+  margin-bottom: 24px;
+  transition: box-shadow 0.3s ease;
+}
+
+.add-customer-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.add-customer-card mat-card-header {
+  background-color: #fafafa;
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.add-customer-card mat-card-title {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.add-customer-card mat-card-content {
+  padding: 24px;
+}
+
+/* Customer Form */
+.customer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-field {
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+
+.form-actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Customers List Card */
+.customers-list-card {
+  transition: box-shadow 0.3s ease;
+}
+
+.customers-list-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.customers-list-card mat-card-header {
+  background-color: #fafafa;
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.customers-list-card mat-card-title {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.customers-list-card mat-card-subtitle {
+  color: #666;
+  font-size: 14px;
+}
+
+.customers-list-card mat-card-content {
+  padding: 0;
+}
+
+/* Table Styles */
+.table-container {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.customers-table {
+  width: 100%;
+  background-color: white;
+}
+
+.customers-table th {
+  background-color: #f5f5f5;
+  font-weight: 600;
+  color: #424242;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  padding: 16px;
+}
+
+.customers-table td {
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.customers-table tr:hover {
+  background-color: #fafafa;
+}
+
+.editing-row {
+  background-color: #e3f2fd !important;
+}
+
+.editing-row:hover {
+  background-color: #bbdefb !important;
+}
+
+/* ID Chip */
+.id-chip {
+  background-color: #e8eaf6 !important;
+  color: #3f51b5 !important;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* Customer Info with Icons */
+.customer-name,
+.customer-email,
+.customer-phone,
+.customer-address {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name-icon {
+  color: #3f51b5;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.email-icon {
+  color: #2196f3;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.phone-icon {
+  color: #4caf50;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.address-icon {
+  color: #ff9800;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: 4px;
   align-items: center;
 }
 
-input, textarea {
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+.action-buttons button {
+  transition: transform 0.2s ease;
 }
 
-textarea {
-  min-height: 60px;
+.action-buttons button:hover {
+  transform: scale(1.1);
 }
 
-button {
-  padding: 8px 16px;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-button:hover {
-  background-color: #0056b3;
-}
-
-button:disabled {
-  background-color: #ccc;
-  cursor: not-allowed;
-}
-
-table {
+/* Inline Edit Fields */
+.inline-edit {
+  margin: 0;
   width: 100%;
-  border-collapse: collapse;
 }
 
-th, td {
-  padding: 10px;
-  border: 1px solid #ddd;
-  text-align: left;
+.inline-edit .mat-mdc-form-field-wrapper {
+  padding-bottom: 0;
 }
 
-th {
-  background-color: #f2f2f2;
+.inline-edit .mat-mdc-text-field-wrapper {
+  padding: 0 8px;
+}
+
+/* Snackbar Styles */
+::ng-deep .success-snackbar {
+  background-color: #4caf50 !important;
+  color: white !important;
+}
+
+::ng-deep .error-snackbar {
+  background-color: #f44336 !important;
+  color: white !important;
+}
+
+::ng-deep .mat-mdc-snack-bar-container .mdc-snackbar__label {
+  color: white !important;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .customers-table {
+    font-size: 14px;
+  }
+
+  .customers-table th,
+  .customers-table td {
+    padding: 12px 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .customers-container {
+    padding: 12px;
+  }
+
+  .page-header {
+    margin: -12px -12px 16px -12px;
+  }
+
+  .add-customer-card mat-card-content {
+    padding: 16px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+
+  .table-container {
+    overflow-x: scroll;
+  }
+
+  .customers-table {
+    min-width: 900px;
+  }
+
+  .customer-name,
+  .customer-email,
+  .customer-phone,
+  .customer-address {
+    font-size: 13px;
+  }
+}
+
+/* Material Form Field Customization */
+::ng-deep .mat-mdc-form-field {
+  font-size: 14px;
+}
+
+::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  height: 0;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #757575;
+}
+
+.empty-state mat-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  color: #bdbdbd;
+  margin-bottom: 16px;
 }

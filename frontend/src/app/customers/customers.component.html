@@ -1,57 +1,160 @@
-<div class="container">
-  <h2>Customer Management</h2>
+<div class="customers-container">
+  <mat-toolbar color="primary" class="page-header">
+    <mat-icon>people</mat-icon>
+    <h1>Customer Management</h1>
+    <span class="spacer"></span>
+    <mat-icon routerLink="/dashboard" matTooltip="Back to Dashboard">home</mat-icon>
+  </mat-toolbar>
 
-  <div class="add-customer">
-    <h3>Add New Customer</h3>
-    <form (ngSubmit)="addCustomer()" #customerForm="ngForm">
-      <input type="text" [(ngModel)]="newCustomer.name" name="name" placeholder="Name" required>
-      <input type="email" [(ngModel)]="newCustomer.email" name="email" placeholder="Email" required>
-      <input type="text" [(ngModel)]="newCustomer.phone" name="phone" placeholder="Phone">
-      <textarea [(ngModel)]="newCustomer.address" name="address" placeholder="Address"></textarea>
-      <button type="submit" [disabled]="!customerForm.form.valid">Add Customer</button>
-    </form>
-  </div>
+  <!-- Add New Customer Card -->
+  <mat-card class="add-customer-card">
+    <mat-card-header>
+      <mat-icon color="primary">person_add</mat-icon>
+      <mat-card-title>Add New Customer</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form (ngSubmit)="addCustomer()" #customerForm="ngForm" class="customer-form">
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Customer Name</mat-label>
+            <input matInput [(ngModel)]="newCustomer.name" name="name" placeholder="Enter customer name" required>
+            <mat-icon matPrefix>person</mat-icon>
+          </mat-form-field>
 
-  <div class="customers-list">
-    <h3>Customers</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Phone</th>
-          <th>Address</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let customer of customers">
-          <td>{{ customer.id }}</td>
-          <td *ngIf="editingCustomer?.id !== customer.id">{{ customer.name }}</td>
-           <td *ngIf="editingCustomer?.id === customer.id">
-             <input [(ngModel)]="editingCustomer!.name" placeholder="Name">
-           </td>
-           <td *ngIf="editingCustomer?.id !== customer.id">{{ customer.email }}</td>
-           <td *ngIf="editingCustomer?.id === customer.id">
-             <input [(ngModel)]="editingCustomer!.email" placeholder="Email">
-           </td>
-           <td *ngIf="editingCustomer?.id !== customer.id">{{ customer.phone }}</td>
-           <td *ngIf="editingCustomer?.id === customer.id">
-             <input [(ngModel)]="editingCustomer!.phone" placeholder="Phone">
-           </td>
-           <td *ngIf="editingCustomer?.id !== customer.id">{{ customer.address }}</td>
-           <td *ngIf="editingCustomer?.id === customer.id">
-             <textarea [(ngModel)]="editingCustomer!.address" placeholder="Address"></textarea>
-           </td>
-          <td>
-            <button *ngIf="editingCustomer?.id !== customer.id" (click)="editCustomer(customer)">Edit</button>
-            <button *ngIf="editingCustomer?.id === customer.id" (click)="saveEdit()">Save</button>
-            <button *ngIf="editingCustomer?.id === customer.id" (click)="cancelEdit()">Cancel</button>
-            <button (click)="deleteCustomer(customer.id!)">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" [(ngModel)]="newCustomer.email" name="email" placeholder="customer@example.com" required>
+            <mat-icon matPrefix>email</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Phone</mat-label>
+            <input matInput type="tel" [(ngModel)]="newCustomer.phone" name="phone" placeholder="Enter phone number">
+            <mat-icon matPrefix>phone</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Address</mat-label>
+            <textarea matInput [(ngModel)]="newCustomer.address" name="address" placeholder="Enter address" rows="1"></textarea>
+            <mat-icon matPrefix>location_on</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit" [disabled]="!customerForm.form.valid">
+            <mat-icon>add</mat-icon>
+            Add Customer
+          </button>
+          <button mat-raised-button type="button" (click)="resetForm()">
+            <mat-icon>clear</mat-icon>
+            Clear
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Customers List Card -->
+  <mat-card class="customers-list-card">
+    <mat-card-header>
+      <mat-icon color="accent">contacts</mat-icon>
+      <mat-card-title>Customers List</mat-card-title>
+      <mat-card-subtitle>{{ customers.length }} total customers</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="customers" class="customers-table">
+          <!-- ID Column -->
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef>ID</th>
+            <td mat-cell *matCellDef="let customer">
+              <mat-chip class="id-chip">{{ customer.id }}</mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Name Column -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let customer">
+              <div class="customer-name" *ngIf="editingCustomer?.id !== customer.id">
+                <mat-icon class="name-icon">person</mat-icon>
+                {{ customer.name }}
+              </div>
+              <mat-form-field appearance="outline" *ngIf="editingCustomer?.id === customer.id" class="inline-edit">
+                <input matInput [(ngModel)]="editingCustomer!.name">
+              </mat-form-field>
+            </td>
+          </ng-container>
+
+          <!-- Email Column -->
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let customer">
+              <div class="customer-email" *ngIf="editingCustomer?.id !== customer.id">
+                <mat-icon class="email-icon">email</mat-icon>
+                {{ customer.email }}
+              </div>
+              <mat-form-field appearance="outline" *ngIf="editingCustomer?.id === customer.id" class="inline-edit">
+                <input matInput type="email" [(ngModel)]="editingCustomer!.email">
+              </mat-form-field>
+            </td>
+          </ng-container>
+
+          <!-- Phone Column -->
+          <ng-container matColumnDef="phone">
+            <th mat-header-cell *matHeaderCellDef>Phone</th>
+            <td mat-cell *matCellDef="let customer">
+              <div class="customer-phone" *ngIf="editingCustomer?.id !== customer.id">
+                <mat-icon class="phone-icon">phone</mat-icon>
+                {{ customer.phone || 'N/A' }}
+              </div>
+              <mat-form-field appearance="outline" *ngIf="editingCustomer?.id === customer.id" class="inline-edit">
+                <input matInput [(ngModel)]="editingCustomer!.phone">
+              </mat-form-field>
+            </td>
+          </ng-container>
+
+          <!-- Address Column -->
+          <ng-container matColumnDef="address">
+            <th mat-header-cell *matHeaderCellDef>Address</th>
+            <td mat-cell *matCellDef="let customer">
+              <div class="customer-address" *ngIf="editingCustomer?.id !== customer.id">
+                <mat-icon class="address-icon">location_on</mat-icon>
+                {{ customer.address || 'N/A' }}
+              </div>
+              <mat-form-field appearance="outline" *ngIf="editingCustomer?.id === customer.id" class="inline-edit">
+                <textarea matInput [(ngModel)]="editingCustomer!.address" rows="2"></textarea>
+              </mat-form-field>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let customer">
+              <div class="action-buttons">
+                <button mat-icon-button color="primary" *ngIf="editingCustomer?.id !== customer.id" (click)="editCustomer(customer)" matTooltip="Edit">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="accent" *ngIf="editingCustomer?.id === customer.id" (click)="saveEdit()" matTooltip="Save">
+                  <mat-icon>check</mat-icon>
+                </button>
+                <button mat-icon-button *ngIf="editingCustomer?.id === customer.id" (click)="cancelEdit()" matTooltip="Cancel">
+                  <mat-icon>close</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="deleteCustomer(customer.id!)" matTooltip="Delete">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.editing-row]="editingCustomer?.id === row.id"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
 </div>

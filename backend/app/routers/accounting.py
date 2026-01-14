@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from ..database import get_db
 from .. import models
 from pydantic import BaseModel
@@ -45,7 +45,10 @@ def get_accounting_summary(db: Session = Depends(get_db)):
 
 @router.get("/income")
 def get_income(db: Session = Depends(get_db)):
-    sales = db.query(models.Sale).all()
+    sales = db.query(models.Sale).options(
+        joinedload(models.Sale.customer),
+        joinedload(models.Sale.items).joinedload(models.SaleItem.product)
+    ).offset(0).limit(100).all()
     return sales
 
 @router.get("/expenses")
